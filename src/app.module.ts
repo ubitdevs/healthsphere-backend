@@ -6,6 +6,7 @@ import { HealthModule } from './health/health.module';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { PrismaModule } from './prisma/prisma.module';
+import { PlatformModule } from './platform/platform.module';
 import { CloudinaryModule } from './cloudinary/cloudinary.module';
 import { GeminiModule } from './gemini/gemini.module';
 import { HuggingFaceModule } from './huggingface/huggingface.module';
@@ -21,6 +22,8 @@ import { ReportsModule } from './reports/reports.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { MedicationsModule } from './medications/medications.module';
 import { SymptomsModule } from './symptoms/symptoms.module';
+import { VitalsModule } from './vitals/vitals.module';
+import { ContactModule } from './contact/contact.module';
 import { AdminModule } from './admin/admin.module';
 import { FacilitiesModule } from './facilities/facilities.module';
 
@@ -30,6 +33,7 @@ import { FacilitiesModule } from './facilities/facilities.module';
     LoggerModule.forRootAsync({ inject: [ConfigService], useFactory: loggerConfig }),
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
     PrismaModule,
+    PlatformModule,
     CloudinaryModule,
     GeminiModule,
     HuggingFaceModule,
@@ -45,6 +49,8 @@ import { FacilitiesModule } from './facilities/facilities.module';
     NotificationsModule,
     MedicationsModule,
     SymptomsModule,
+    VitalsModule,
+    ContactModule,
     AdminModule,
     FacilitiesModule,
     HealthModule,

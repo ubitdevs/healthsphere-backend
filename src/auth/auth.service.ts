@@ -7,6 +7,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { RegisterDto, LoginDto, ResetPasswordDto } from './dto/auth.dto';
 import { MailService } from './mail.service';
 import { getRefreshSecret, hashToken } from './auth.tokens';
+import { GeocodingService } from '../common/services/geocoding.service';
 
 const RESET_TOKEN_LIFETIME_MS = 60 * 60 * 1000;
 
@@ -20,6 +21,7 @@ export class AuthService {
     private jwtService: JwtService,
     private config: ConfigService,
     private mail: MailService,
+    private geocoding: GeocodingService,
   ) {
     // Resolved here so a missing production secret stops the app at startup
     this.refreshSecret = getRefreshSecret(config, this.logger);
@@ -32,9 +34,10 @@ export class AuthService {
     const role = dto.role || 'patient';
     const fullName = dto.fullName?.trim() || dto.email.split('@')[0];
     const passwordHash = await bcrypt.hash(dto.password, 10);
+    const geo = dto.city ? await this.geocoding.geocode(dto.city) : null;
     const user = await this.prisma.$transaction(async (tx) => {
       const created = await tx.user.create({
-        data: { email: dto.email, passwordHash, role },
+        data: { email: dto.email, passwordHash, role, lastLoginAt: new Date() },
       });
       if (role === 'clinician') {
         await tx.clinician.create({
@@ -43,6 +46,12 @@ export class AuthService {
             fullName,
             specialty: dto.specialty?.trim() || 'General Practice',
             facilityName: dto.facilityName?.trim() || 'Not specified',
+            city: dto.city?.trim() || null,
+            latitude: geo?.lat ?? null,
+            longitude: geo?.lng ?? null,
+            consultationFee: dto.consultationFee ?? 2500,
+            licenseNo: dto.licenseNo?.trim() || null,
+            bio: dto.bio?.trim() || null,
           },
         });
       } else {
@@ -52,6 +61,9 @@ export class AuthService {
             fullName,
             dob: dto.dob ? new Date(dto.dob) : new Date('2000-01-01T00:00:00.000Z'),
             gender: dto.gender?.trim() || 'not specified',
+            city: dto.city?.trim() || null,
+            latitude: geo?.lat ?? null,
+            longitude: geo?.lng ?? null,
           },
         });
       }
@@ -65,9 +77,15 @@ export class AuthService {
   async login(dto: LoginDto) {
     const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
     if (!user) throw new UnauthorizedException('Invalid credentials');
+    if (!user.isActive) throw new UnauthorizedException('Account is deactivated');
 
     const valid = await bcrypt.compare(dto.password, user.passwordHash);
     if (!valid) throw new UnauthorizedException('Invalid credentials');
+
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { lastLoginAt: new Date() },
+    });
 
     const tokens = await this.issueTokens(user);
     return { user: { id: user.id, email: user.email, role: user.role }, ...tokens };

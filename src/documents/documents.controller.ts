@@ -8,8 +8,10 @@ import {
   UseInterceptors,
   UploadedFile,
   Req,
+  Res,
   Query,
 } from '@nestjs/common';
+import { Response } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiBearerAuth, ApiConsumes, ApiQuery } from '@nestjs/swagger';
 import { DocumentsService } from './documents.service';
@@ -41,6 +43,16 @@ export class DocumentsController {
   @ApiBearerAuth()
   getDocument(@Param('id') id: string) {
     return this.documentsService.getDocument(id);
+  }
+
+  @Get('documents/:id/file')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  async viewDocumentFile(@Param('id') id: string, @Res() res: Response) {
+    const { buffer, contentType, fileName } = await this.documentsService.getDocumentFile(id);
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Content-Disposition', `inline; filename="${fileName.replace(/"/g, '')}"`);
+    res.send(buffer);
   }
 
   @Post('documents/:id/ocr')

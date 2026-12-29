@@ -1,10 +1,13 @@
 import { Module } from '@nestjs/common';
-import { AdminService } from './admin.service';
 import { AdminController } from './admin.controller';
+import { AdminService } from './admin.service';
+import { NotificationsModule } from '../notifications/notifications.module';
+import { GeminiModule } from '../gemini/gemini.module';
+import { HuggingFaceModule } from '../huggingface/huggingface.module';
 
 @Module({
+  imports: [NotificationsModule, GeminiModule, HuggingFaceModule],
   controllers: [AdminController],
   providers: [AdminService],
-  exports: [AdminService],
 })
 export class AdminModule {}

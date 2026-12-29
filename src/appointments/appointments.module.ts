@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
-import { AppointmentsService } from './appointments.service';
 import { AppointmentsController } from './appointments.controller';
+import { AppointmentsService } from './appointments.service';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { CliniciansModule } from '../clinicians/clinicians.module';
 
 @Module({
-  imports: [NotificationsModule],
+  imports: [NotificationsModule, CliniciansModule],
   controllers: [AppointmentsController],
   providers: [AppointmentsService],
   exports: [AppointmentsService],

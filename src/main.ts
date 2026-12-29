@@ -15,7 +15,12 @@ async function bootstrap() {
   const logger = app.get(Logger);
   app.useLogger(logger);
 
-  app.use(helmet.default());
+  app.use(
+    helmet.default({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+      contentSecurityPolicy: false,
+    }),
+  );
   app.use(compression());
   app.useStaticAssets(path.resolve(process.env.UPLOAD_DIR || 'uploads'), {
     prefix: '/uploads/',

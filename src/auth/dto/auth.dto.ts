@@ -1,6 +1,18 @@
-import { IsEmail, IsString, MinLength, MaxLength, IsOptional, IsIn, IsNotEmpty, IsDateString } from 'class-validator';
+import {
+  IsEmail,
+  IsString,
+  MinLength,
+  MaxLength,
+  IsOptional,
+  IsIn,
+  IsNotEmpty,
+  IsDateString,
+  IsNumber,
+  Min,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Role } from '@prisma/client';
+import { Type } from 'class-transformer';
 
 export class RegisterDto {
   @ApiProperty({ example: 'patient@demo.com' })
@@ -34,6 +46,12 @@ export class RegisterDto {
   @MaxLength(40)
   gender?: string;
 
+  @ApiPropertyOptional({ example: 'Karachi' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  city?: string;
+
   @ApiPropertyOptional({ example: 'Cardiology' })
   @IsOptional()
   @IsString()
@@ -45,6 +63,25 @@ export class RegisterDto {
   @IsString()
   @MaxLength(200)
   facilityName?: string;
+
+  @ApiPropertyOptional({ example: 3000 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  consultationFee?: number;
+
+  @ApiPropertyOptional({ example: 'PMC-2026-00991' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  licenseNo?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(1500)
+  bio?: string;
 }
 
 export class LoginDto {

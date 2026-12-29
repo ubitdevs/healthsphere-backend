@@ -52,7 +52,10 @@ ${JSON.stringify(labData).slice(0, 8000)}
   }
 
   /** The last message is the new one; the ones before it are the history */
-  async chatWithHistory(messages: Array<{ role: string; content: string }>): Promise<string> {
+  async chatWithHistory(
+    messages: Array<{ role: string; content: string }>,
+    groundedContext?: string,
+  ): Promise<string> {
     const contents: Content[] = [];
     for (const message of messages) {
       const role = message.role === 'assistant' ? 'model' : 'user';
@@ -62,10 +65,17 @@ ${JSON.stringify(labData).slice(0, 8000)}
       if (previous?.role === role) previous.parts!.push({ text: message.content });
       else contents.push({ role, parts: [{ text: message.content }] });
     }
-    return this.generate(contents, CHAT_TIMEOUT_MS);
+    const systemPrompt = groundedContext
+      ? `${SYSTEM_INSTRUCTION}\n\nVerified HealthSphere database context for this signed-in user (use this to answer accurately; do not invent anything outside it):\n<healthsphere_context>\n${groundedContext.slice(0, 10000)}\n</healthsphere_context>`
+      : SYSTEM_INSTRUCTION;
+    return this.generate(contents, CHAT_TIMEOUT_MS, systemPrompt);
   }
 
-  private async generate(contents: Content[], timeoutMs: number): Promise<string> {
+  private async generate(
+    contents: Content[],
+    timeoutMs: number,
+    systemInstruction = SYSTEM_INSTRUCTION,
+  ): Promise<string> {
     if (!this.client) throw new ServiceUnavailableException(AI_UNAVAILABLE_MESSAGE);
 
     try {
@@ -73,7 +83,7 @@ ${JSON.stringify(labData).slice(0, 8000)}
         model: this.model,
         contents,
         config: {
-          systemInstruction: SYSTEM_INSTRUCTION,
+          systemInstruction,
           abortSignal: AbortSignal.timeout(timeoutMs),
         },
       });

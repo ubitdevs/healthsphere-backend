@@ -1,20 +1,64 @@
-import { PrismaClient, Role, FacilityType, RecordType, SourceFormat, OcrStatus, TrendDirection, AppointmentStatus } from '@prisma/client';
+import {
+  PrismaClient,
+  Role,
+  FacilityType,
+  RecordType,
+  SourceFormat,
+  OcrStatus,
+  TrendDirection,
+  AppointmentStatus,
+  PaymentStatus,
+  CommissionStatus,
+} from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🌱 Seeding HealthSphere — RICH multi-patient demo data...');
+  console.log('🌱 Seeding HealthSphere — RICH multi-patient, multi-specialty, commission-enabled data...');
 
   // Clean
   await prisma.$transaction([
-    prisma.healthReport.deleteMany(), prisma.symptomLog.deleteMany(), prisma.vitalsLog.deleteMany(),
-    prisma.medicationReminder.deleteMany(), prisma.riskAssessment.deleteMany(), prisma.aIChatMessage.deleteMany(),
-    prisma.aIChatSession.deleteMany(), prisma.clinicianNote.deleteMany(), prisma.dataSharingConsent.deleteMany(),
-    prisma.notification.deleteMany(), prisma.appointment.deleteMany(), prisma.aIInsight.deleteMany(),
-    prisma.uploadedDocument.deleteMany(), prisma.labResult.deleteMany(), prisma.medicalRecord.deleteMany(),
-    prisma.clinician.deleteMany(), prisma.patient.deleteMany(), prisma.facility.deleteMany(), prisma.user.deleteMany(),
+    prisma.clinicianReview.deleteMany(),
+    prisma.commissionLedger.deleteMany(),
+    prisma.contactMessage.deleteMany(),
+    prisma.healthReport.deleteMany(),
+    prisma.symptomLog.deleteMany(),
+    prisma.vitalsLog.deleteMany(),
+    prisma.medicationReminder.deleteMany(),
+    prisma.riskAssessment.deleteMany(),
+    prisma.aIChatMessage.deleteMany(),
+    prisma.aIChatSession.deleteMany(),
+    prisma.clinicianNote.deleteMany(),
+    prisma.dataSharingConsent.deleteMany(),
+    prisma.notification.deleteMany(),
+    prisma.appointment.deleteMany(),
+    prisma.aIInsight.deleteMany(),
+    prisma.uploadedDocument.deleteMany(),
+    prisma.labResult.deleteMany(),
+    prisma.medicalRecord.deleteMany(),
+    prisma.clinician.deleteMany(),
+    prisma.patient.deleteMany(),
+    prisma.facility.deleteMany(),
+    prisma.platformSetting.deleteMany(),
+    prisma.user.deleteMany(),
   ]);
+
+  // ── PLATFORM SETTINGS (Commission & Config in DB) ──
+  const platformSetting = await prisma.platformSetting.create({
+    data: {
+      id: 'default',
+      commissionRatePct: 15,
+      currency: 'PKR',
+      minConsultationFee: 1000,
+      maxConsultationFee: 25000,
+      defaultDurationMin: 30,
+      virtualMeetingsBase: 'https://meet.jit.si',
+      supportEmail: 'contact@healthsphere.ai',
+      supportPhone: '+92-21-3456-7890',
+      officeAddress: 'Shahrah-e-Faisal, Karachi, Pakistan',
+    },
+  });
 
   const hash = await bcrypt.hash('demo123', 10);
 
@@ -31,21 +75,33 @@ async function main() {
     prisma.user.create({ data: { email: 'dr.ali@demo.com', passwordHash: hash, role: Role.clinician } }),
     prisma.user.create({ data: { email: 'dr.fatima@demo.com', passwordHash: hash, role: Role.clinician } }),
     prisma.user.create({ data: { email: 'dr.naveed@demo.com', passwordHash: hash, role: Role.clinician } }),
+    prisma.user.create({ data: { email: 'dr.hina@demo.com', passwordHash: hash, role: Role.clinician } }),
+    prisma.user.create({ data: { email: 'dr.usman@demo.com', passwordHash: hash, role: Role.clinician } }),
+    prisma.user.create({ data: { email: 'dr.ayesha.derm@demo.com', passwordHash: hash, role: Role.clinician } }),
+    prisma.user.create({ data: { email: 'dr.tariq.ortho@demo.com', passwordHash: hash, role: Role.clinician } }),
+    prisma.user.create({ data: { email: 'dr.saima.gastro@demo.com', passwordHash: hash, role: Role.clinician } }),
   ]);
   const adminUser = await prisma.user.create({ data: { email: 'admin@demo.com', passwordHash: hash, role: Role.admin } });
 
   // ── FACILITIES ──
   const f = await Promise.all([
-    prisma.facility.create({ data: { name: 'Karachi General Hospital', type: FacilityType.hospital, address: 'Shahrah-e-Faisal, Karachi', phone: '+92-21-34567890', email: 'info@kgh.pk' } }),
-    prisma.facility.create({ data: { name: 'Lahore Medical Center', type: FacilityType.hospital, address: 'Mall Road, Lahore', phone: '+92-42-34567891', email: 'info@lmc.pk' } }),
-    prisma.facility.create({ data: { name: 'Aga Khan Diagnostic Lab', type: FacilityType.lab, address: 'Stadium Road, Karachi', phone: '+92-21-34567892', email: 'lab@akdn.pk' } }),
-    prisma.facility.create({ data: { name: 'Shifa Clinic Islamabad', type: FacilityType.clinic, address: 'F-10 Markaz, Islamabad', phone: '+92-51-34567893', email: 'info@shifa.pk' } }),
-    prisma.facility.create({ data: { name: 'Chughtai Lab Lahore', type: FacilityType.lab, address: 'Jail Road, Lahore', phone: '+92-42-34567894', email: 'reports@chughtai.pk' } }),
-    prisma.facility.create({ data: { name: 'Ziauddin Hospital', type: FacilityType.hospital, address: 'North Nazimabad, Karachi', phone: '+92-21-34567895', email: 'info@ziauddin.pk' } }),
-    prisma.facility.create({ data: { name: 'Medicare Pharmacy', type: FacilityType.pharmacy, address: 'Gulshan, Karachi', phone: '+92-21-34567896' } }),
+    prisma.facility.create({ data: { name: 'Karachi General Hospital', type: FacilityType.hospital, city: 'Karachi', address: 'Shahrah-e-Faisal, Karachi', latitude: 24.8615, longitude: 67.0715, phone: '+92-21-34567890', email: 'info@kgh.pk' } }),
+    prisma.facility.create({ data: { name: 'Lahore Medical Center', type: FacilityType.hospital, city: 'Lahore', address: 'Mall Road, Lahore', latitude: 31.5546, longitude: 74.3312, phone: '+92-42-34567891', email: 'info@lmc.pk' } }),
+    prisma.facility.create({ data: { name: 'Aga Khan Diagnostic Lab', type: FacilityType.lab, city: 'Karachi', address: 'Stadium Road, Karachi', latitude: 24.8926, longitude: 67.0748, phone: '+92-21-34567892', email: 'lab@akdn.pk' } }),
+    prisma.facility.create({ data: { name: 'Shifa Clinic Islamabad', type: FacilityType.clinic, city: 'Islamabad', address: 'F-10 Markaz, Islamabad', latitude: 33.6938, longitude: 73.0112, phone: '+92-51-34567893', email: 'info@shifa.pk' } }),
+    prisma.facility.create({ data: { name: 'Chughtai Lab Lahore', type: FacilityType.lab, city: 'Lahore', address: 'Jail Road, Lahore', latitude: 31.5390, longitude: 74.3441, phone: '+92-42-34567894', email: 'reports@chughtai.pk' } }),
+    prisma.facility.create({ data: { name: 'Ziauddin Hospital', type: FacilityType.hospital, city: 'Karachi', address: 'North Nazimabad, Karachi', latitude: 24.9372, longitude: 67.0431, phone: '+92-21-34567895', email: 'info@ziauddin.pk' } }),
+    prisma.facility.create({ data: { name: 'Medicare Pharmacy', type: FacilityType.pharmacy, city: 'Karachi', address: 'Gulshan, Karachi', latitude: 24.9204, longitude: 67.0942, phone: '+92-21-34567896' } }),
   ]);
 
   // ── PATIENTS ──
+  const cityCoords: Record<string, [number, number]> = {
+    Karachi: [24.8607, 67.0011],
+    Lahore: [31.5204, 74.3587],
+    Islamabad: [33.6844, 73.0479],
+    Hyderabad: [25.3960, 68.3578],
+  };
+
   const patientDefs = [
     { fn: 'Ahmed Khan', dob: '1985-03-15', g: 'Male', ph: '+92-300-1234567', ad: '123 Main St', ci: 'Karachi', bt: 'B+', h: 175, w: 78, al: ['Penicillin', 'Dust'], cc: ['Hypertension', 'Type 2 Diabetes'], meds: ['Lisinopril 10mg', 'Metformin 500mg', 'Amlodipine 5mg'], ec: 'Fatima Khan +92-300-7654321' },
     { fn: 'Jane Doe', dob: '1990-07-22', g: 'Female', ph: '+92-321-9876543', ad: '456 Park Ave', ci: 'Lahore', bt: 'A+', h: 165, w: 60, al: ['Sulfa'], cc: ['Asthma'], meds: ['Albuterol inhaler', 'Montelukast 10mg'], ec: 'John Doe +92-321-1234567' },
@@ -64,18 +120,283 @@ async function main() {
   const patients: any = [];
   for (let i = 0; i < patientDefs.length; i++) {
     const d = patientDefs[i];
+    const [lat, lng] = cityCoords[d.ci] || [null, null];
     patients.push(await prisma.patient.create({
-      data: { userId: patientUsers[i].id, fullName: d.fn, dob: new Date(d.dob), gender: d.g, phone: d.ph, address: d.ad, city: d.ci, bloodType: d.bt, heightCm: d.h, weightKg: d.w, allergies: d.al, chronicConditions: d.cc, medications: d.meds, emergencyContact: d.ec || null, familyHistory: null, lifestyleNotes: null },
+      data: {
+        userId: patientUsers[i].id,
+        fullName: d.fn,
+        dob: new Date(d.dob),
+        gender: d.g,
+        phone: d.ph,
+        address: d.ad,
+        city: d.ci,
+        latitude: lat,
+        longitude: lng,
+        bloodType: d.bt,
+        heightCm: d.h,
+        weightKg: d.w,
+        allergies: d.al,
+        chronicConditions: d.cc,
+        medications: d.meds,
+        emergencyContact: d.ec || null,
+        familyHistory: null,
+        lifestyleNotes: null,
+      },
     }));
   }
 
-  // ── CLINICIANS ──
+  // ── CLINICIANS (10 multi-specialty, multi-city doctors with rates & treated symptoms) ──
   const clin = await Promise.all([
-    prisma.clinician.create({ data: { userId: clinicianUsers[0].id, fullName: 'Dr. Sarah Williams', specialty: 'Cardiology', facilityName: 'Karachi General Hospital', licenseNo: 'PMC-2015-00421', bio: 'Board-certified cardiologist. Preventive cardiology and heart failure.' } }),
-    prisma.clinician.create({ data: { userId: clinicianUsers[1].id, fullName: 'Dr. James Smith', specialty: 'Endocrinology', facilityName: 'Lahore Medical Center', licenseNo: 'PMC-2012-00318', bio: 'Endocrinologist. Diabetes and metabolic disorders.' } }),
-    prisma.clinician.create({ data: { userId: clinicianUsers[2].id, fullName: 'Dr. Ali Raza', specialty: 'Radiology', facilityName: 'Karachi General Hospital', licenseNo: 'PMC-2016-00782', bio: 'Diagnostic radiologist. Chest and cardiac imaging.' } }),
-    prisma.clinician.create({ data: { userId: clinicianUsers[3].id, fullName: 'Dr. Fatima Noor', specialty: 'General Practice', facilityName: 'Shifa Clinic Islamabad', licenseNo: 'PMC-2018-01234', bio: 'Family medicine. Preventive care and chronic disease.' } }),
-    prisma.clinician.create({ data: { userId: clinicianUsers[4].id, fullName: 'Dr. Naveed Akram', specialty: 'Pulmonology', facilityName: 'Ziauddin Hospital', licenseNo: 'PMC-2014-00567', bio: 'Pulmonologist. Asthma, COPD, and respiratory infections.' } }),
+    prisma.clinician.create({
+      data: {
+        userId: clinicianUsers[0].id,
+        fullName: 'Dr. Sarah Williams',
+        specialty: 'Cardiology',
+        subSpecialties: ['Preventive Cardiology', 'Hypertension', 'Heart Failure'],
+        treatedSymptoms: ['chest pain', 'chest tightness', 'palpitations', 'high blood pressure', 'dizziness', 'shortness of breath'],
+        facilityId: f[0].id,
+        facilityName: 'Karachi General Hospital',
+        city: 'Karachi',
+        address: 'Shahrah-e-Faisal, Karachi',
+        latitude: 24.8615,
+        longitude: 67.0715,
+        consultationFee: 3500,
+        currency: 'PKR',
+        yearsExperience: 12,
+        rating: 4.9,
+        reviewCount: 2,
+        languages: ['English', 'Urdu'],
+        consultationModes: ['in_person', 'virtual'],
+        availableDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+        licenseNo: 'PMC-2015-00421',
+        bio: 'Board-certified cardiologist specializing in preventive cardiology, hypertension, chest pain evaluation, and heart failure.',
+      },
+    }),
+    prisma.clinician.create({
+      data: {
+        userId: clinicianUsers[1].id,
+        fullName: 'Dr. James Smith',
+        specialty: 'Endocrinology',
+        subSpecialties: ['Diabetes Care', 'Thyroid Disorders', 'Metabolic Health'],
+        treatedSymptoms: ['fatigue', 'excessive thirst', 'frequent urination', 'weight gain', 'weight loss', 'high blood sugar', 'thyroid swelling'],
+        facilityId: f[1].id,
+        facilityName: 'Lahore Medical Center',
+        city: 'Lahore',
+        address: 'Mall Road, Lahore',
+        latitude: 31.5546,
+        longitude: 74.3312,
+        consultationFee: 3000,
+        currency: 'PKR',
+        yearsExperience: 14,
+        rating: 4.8,
+        reviewCount: 2,
+        languages: ['English', 'Urdu', 'Punjabi'],
+        consultationModes: ['in_person', 'virtual'],
+        availableDays: ['Mon', 'Tue', 'Thu', 'Fri', 'Sat'],
+        licenseNo: 'PMC-2012-00318',
+        bio: 'Senior endocrinologist treating Type 1 & 2 diabetes, PCOS, insulin resistance, thyroid, and metabolic disorders.',
+      },
+    }),
+    prisma.clinician.create({
+      data: {
+        userId: clinicianUsers[2].id,
+        fullName: 'Dr. Ali Raza',
+        specialty: 'Radiology',
+        subSpecialties: ['Chest Imaging', 'Cardiac Imaging', 'Diagnostic Ultrasound'],
+        treatedSymptoms: ['abnormal scan', 'chest x-ray review', 'mri review', 'ct scan consultation'],
+        facilityId: f[0].id,
+        facilityName: 'Karachi General Hospital',
+        city: 'Karachi',
+        address: 'Shahrah-e-Faisal, Karachi',
+        latitude: 24.8615,
+        longitude: 67.0715,
+        consultationFee: 2500,
+        currency: 'PKR',
+        yearsExperience: 10,
+        rating: 4.7,
+        reviewCount: 1,
+        languages: ['English', 'Urdu'],
+        consultationModes: ['in_person', 'virtual'],
+        availableDays: ['Mon', 'Wed', 'Fri'],
+        licenseNo: 'PMC-2016-00782',
+        bio: 'Diagnostic radiologist specializing in chest, cardiac, and cross-sectional imaging second opinions.',
+      },
+    }),
+    prisma.clinician.create({
+      data: {
+        userId: clinicianUsers[3].id,
+        fullName: 'Dr. Fatima Noor',
+        specialty: 'General Practice',
+        subSpecialties: ['Family Medicine', 'Preventive Care', 'Allergies'],
+        treatedSymptoms: ['fever', 'cough', 'cold', 'headache', 'fatigue', 'body aches', 'seasonal allergy', 'sore throat', 'weakness'],
+        facilityId: f[3].id,
+        facilityName: 'Shifa Clinic Islamabad',
+        city: 'Islamabad',
+        address: 'F-10 Markaz, Islamabad',
+        latitude: 33.6938,
+        longitude: 73.0112,
+        consultationFee: 1500,
+        currency: 'PKR',
+        yearsExperience: 8,
+        rating: 4.85,
+        reviewCount: 2,
+        languages: ['English', 'Urdu'],
+        consultationModes: ['in_person', 'virtual'],
+        availableDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+        licenseNo: 'PMC-2018-01234',
+        bio: 'Family medicine physician focused on primary care, preventive screening, acute illness, and chronic disease coordination.',
+      },
+    }),
+    prisma.clinician.create({
+      data: {
+        userId: clinicianUsers[4].id,
+        fullName: 'Dr. Naveed Akram',
+        specialty: 'Pulmonology',
+        subSpecialties: ['Asthma', 'COPD', 'Sleep Medicine'],
+        treatedSymptoms: ['wheezing', 'shortness of breath', 'chronic cough', 'chest congestion', 'asthma flare', 'breathing difficulty'],
+        facilityId: f[5].id,
+        facilityName: 'Ziauddin Hospital',
+        city: 'Karachi',
+        address: 'North Nazimabad, Karachi',
+        latitude: 24.9372,
+        longitude: 67.0431,
+        consultationFee: 2800,
+        currency: 'PKR',
+        yearsExperience: 11,
+        rating: 4.75,
+        reviewCount: 1,
+        languages: ['English', 'Urdu'],
+        consultationModes: ['in_person', 'virtual'],
+        availableDays: ['Mon', 'Tue', 'Thu', 'Sat'],
+        licenseNo: 'PMC-2014-00567',
+        bio: 'Pulmonologist specializing in asthma, COPD, pulmonary function testing, and respiratory infections.',
+      },
+    }),
+    prisma.clinician.create({
+      data: {
+        userId: clinicianUsers[5].id,
+        fullName: 'Dr. Hina Siddiqui',
+        specialty: 'Neurology',
+        subSpecialties: ['Headache & Migraine', 'Epilepsy', 'Neuropathy'],
+        treatedSymptoms: ['migraine', 'throbbing headache', 'dizziness', 'numbness', 'tingling', 'photophobia', 'tremor', 'seizure'],
+        facilityId: f[1].id,
+        facilityName: 'Lahore Medical Center',
+        city: 'Lahore',
+        address: 'Mall Road, Lahore',
+        latitude: 31.5546,
+        longitude: 74.3312,
+        consultationFee: 3200,
+        currency: 'PKR',
+        yearsExperience: 9,
+        rating: 4.9,
+        reviewCount: 1,
+        languages: ['English', 'Urdu', 'Punjabi'],
+        consultationModes: ['in_person', 'virtual'],
+        availableDays: ['Mon', 'Wed', 'Thu', 'Sat'],
+        licenseNo: 'PMC-2017-00891',
+        bio: 'Consultant neurologist treating chronic migraines, neuropathy, vertigo, and seizure disorders.',
+      },
+    }),
+    prisma.clinician.create({
+      data: {
+        userId: clinicianUsers[6].id,
+        fullName: 'Dr. Usman Farooqi',
+        specialty: 'Cardiology',
+        subSpecialties: ['Interventional Cardiology', 'Arrhythmia'],
+        treatedSymptoms: ['chest pain', 'palpitations', 'high cholesterol', 'high blood pressure', 'leg swelling'],
+        facilityId: f[3].id,
+        facilityName: 'Shifa Clinic Islamabad',
+        city: 'Islamabad',
+        address: 'F-10 Markaz, Islamabad',
+        latitude: 33.6938,
+        longitude: 73.0112,
+        consultationFee: 4000,
+        currency: 'PKR',
+        yearsExperience: 15,
+        rating: 4.85,
+        reviewCount: 1,
+        languages: ['English', 'Urdu'],
+        consultationModes: ['in_person', 'virtual'],
+        availableDays: ['Tue', 'Wed', 'Thu', 'Sat'],
+        licenseNo: 'PMC-2011-00214',
+        bio: 'Interventional cardiologist in Islamabad specializing in lipid management, arrhythmia, and ischemic heart disease.',
+      },
+    }),
+    prisma.clinician.create({
+      data: {
+        userId: clinicianUsers[7].id,
+        fullName: 'Dr. Ayesha Kamran',
+        specialty: 'Dermatology',
+        subSpecialties: ['Eczema & Allergy', 'Acne', 'Clinical Dermatology'],
+        treatedSymptoms: ['rash', 'itching', 'eczema', 'acne', 'hives', 'skin dryness', 'hair loss'],
+        facilityId: f[5].id,
+        facilityName: 'Ziauddin Hospital',
+        city: 'Karachi',
+        address: 'North Nazimabad, Karachi',
+        latitude: 24.9372,
+        longitude: 67.0431,
+        consultationFee: 2200,
+        currency: 'PKR',
+        yearsExperience: 7,
+        rating: 4.8,
+        reviewCount: 1,
+        languages: ['English', 'Urdu'],
+        consultationModes: ['in_person', 'virtual'],
+        availableDays: ['Mon', 'Tue', 'Wed', 'Fri'],
+        licenseNo: 'PMC-2019-01420',
+        bio: 'Consultant dermatologist focusing on eczema, allergic skin conditions, acne, and pediatric dermatology.',
+      },
+    }),
+    prisma.clinician.create({
+      data: {
+        userId: clinicianUsers[8].id,
+        fullName: 'Dr. Tariq Mehmood',
+        specialty: 'Orthopedics',
+        subSpecialties: ['Spine & Back', 'Joint Pain', 'Sports Medicine'],
+        treatedSymptoms: ['back pain', 'lower back pain', 'joint pain', 'knee pain', 'arthritis', 'shoulder stiffness', 'fracture follow-up'],
+        facilityId: f[1].id,
+        facilityName: 'Lahore Medical Center',
+        city: 'Lahore',
+        address: 'Mall Road, Lahore',
+        latitude: 31.5546,
+        longitude: 74.3312,
+        consultationFee: 2700,
+        currency: 'PKR',
+        yearsExperience: 13,
+        rating: 4.7,
+        reviewCount: 1,
+        languages: ['English', 'Urdu', 'Punjabi'],
+        consultationModes: ['in_person'],
+        availableDays: ['Mon', 'Tue', 'Thu', 'Fri'],
+        licenseNo: 'PMC-2013-00492',
+        bio: 'Orthopedic specialist in musculoskeletal care, osteoarthritis, lower back pain, and sports injury rehabilitation.',
+      },
+    }),
+    prisma.clinician.create({
+      data: {
+        userId: clinicianUsers[9].id,
+        fullName: 'Dr. Saima Javed',
+        specialty: 'Gastroenterology',
+        subSpecialties: ['GERD & Reflux', 'Hepatology', 'IBS'],
+        treatedSymptoms: ['heartburn', 'acid reflux', 'stomach pain', 'nausea', 'bloating', 'indigestion', 'chest burning'],
+        facilityId: f[0].id,
+        facilityName: 'Karachi General Hospital',
+        city: 'Karachi',
+        address: 'Shahrah-e-Faisal, Karachi',
+        latitude: 24.8615,
+        longitude: 67.0715,
+        consultationFee: 2600,
+        currency: 'PKR',
+        yearsExperience: 10,
+        rating: 4.85,
+        reviewCount: 1,
+        languages: ['English', 'Urdu'],
+        consultationModes: ['in_person', 'virtual'],
+        availableDays: ['Mon', 'Wed', 'Thu', 'Sat'],
+        licenseNo: 'PMC-2016-00912',
+        bio: 'Gastroenterologist specializing in acid reflux (GERD), abdominal pain, liver health, and digestive disorders.',
+      },
+    }),
   ]);
 
   // ── MEDICAL RECORDS ──
@@ -165,16 +486,39 @@ async function main() {
     }
   }
 
-  // ── DOCUMENTS ──
+  // ── DOCUMENTS (also generate real PDF files on disk in uploads/ so viewing & OCR scan real bytes) ──
+  const fs = require('fs');
+  const path = require('path');
+  const PDFDocument = require('pdfkit');
+  const uploadDir = path.resolve(process.env.UPLOAD_DIR || 'uploads');
+  fs.mkdirSync(uploadDir, { recursive: true });
+
+  const createSeedPdf = (filePath: string, title: string, docType: string, body: string) =>
+    new Promise<number>((resolve, reject) => {
+      const pdf = new PDFDocument({ margin: 50 });
+      const stream = fs.createWriteStream(filePath);
+      pdf.pipe(stream);
+      pdf.fontSize(18).fillColor('#0F8B8D').text('HealthSphere Clinical Document');
+      pdf.moveDown(0.4);
+      pdf.fontSize(13).fillColor('#111827').text(`${docType}: ${title}`);
+      pdf.moveDown(0.8);
+      pdf.fontSize(11).fillColor('#1F2937').text(body, { lineGap: 4 });
+      pdf.end();
+      stream.on('finish', () => resolve(fs.statSync(filePath).size));
+      stream.on('error', reject);
+    });
+
   const docData = [
-    { pid: p1.id, fn: 'old_prescription_2020.pdf', url: '/uploads/old_prescription_2020.pdf', dt: '2024-07-10', status: OcrStatus.complete, ext: 'Prescription dated March 2020: Atenolol 50mg daily for hypertension. Discontinued in January 2022 due to bradycardia. Switched to Lisinopril.', type: 'Prescription', size: 245760, mime: 'application/pdf', tags: ['medication', 'cardiology'], conf: 0.96 },
-    { pid: p1.id, fn: 'ecg_report_may2023.pdf', url: '/uploads/ecg_report_may2023.pdf', dt: '2024-07-12', status: OcrStatus.complete, ext: 'ECG Report — May 15, 2023. Normal sinus rhythm at 72 bpm. PR interval 160ms, QRS 90ms, QTc 410ms. No ST-T wave abnormalities. Normal axis.', type: 'ECG Report', size: 512000, mime: 'application/pdf', tags: ['imaging', 'cardiology'], conf: 0.98 },
-    { pid: p1.id, fn: 'discharge_summary_2022.pdf', url: '/uploads/discharge_summary_2022.pdf', dt: '2024-09-01', status: OcrStatus.complete, ext: 'DISCHARGE SUMMARY — Karachi General Hospital. Admission: April 8-10, 2022. Procedure: Laparoscopic appendectomy. Uncomplicated post-op course.', type: 'Discharge Summary', size: 1024000, mime: 'application/pdf', tags: ['surgery', 'discharge'], conf: 0.94 },
-    { pid: p1.id, fn: 'stress_test_oct2024.pdf', url: '/uploads/stress_oct2024.pdf', dt: '2024-10-06', status: OcrStatus.complete, ext: 'Treadmill Stress Test — Bruce Protocol. Max HR 158, achieved 10 METs. Duke Score +7. No ischemic changes. Excellent exercise tolerance.', type: 'Stress Test', size: 768000, mime: 'application/pdf', tags: ['imaging', 'cardiology'], conf: 0.97 },
-    { pid: patients[1].id, fn: 'pft_report_2024.pdf', url: '/uploads/pft_jane.pdf', dt: '2024-06-20', status: OcrStatus.complete, ext: 'Pulmonary Function Test: FEV1 85% predicted, FVC 90% predicted, FEV1/FVC ratio 0.78. Mild obstruction consistent with well-controlled asthma.', type: 'PFT Report', size: 345000, mime: 'application/pdf', tags: ['pulmonary'], conf: 0.95 },
+    { pid: p1.id, fn: 'old_prescription_2020.pdf', url: '/uploads/old_prescription_2020.pdf', dt: '2026-07-10', status: OcrStatus.complete, ext: 'Prescription dated March 2020: Atenolol 50mg daily for hypertension. Discontinued in January 2022 due to bradycardia. Switched to Lisinopril 10mg daily.', type: 'Prescription', mime: 'application/pdf', tags: ['medication', 'cardiology'], conf: 0.99 },
+    { pid: p1.id, fn: 'ecg_report_may2023.pdf', url: '/uploads/ecg_report_may2023.pdf', dt: '2026-07-12', status: OcrStatus.complete, ext: 'ECG Report — Normal sinus rhythm at 72 bpm. PR interval 160ms, QRS 90ms, QTc 410ms. No ST-T wave abnormalities. Normal axis.', type: 'ECG Report', mime: 'application/pdf', tags: ['imaging', 'cardiology'], conf: 0.99 },
+    { pid: p1.id, fn: 'discharge_summary_2022.pdf', url: '/uploads/discharge_summary_2022.pdf', dt: '2026-09-01', status: OcrStatus.complete, ext: 'DISCHARGE SUMMARY — Karachi General Hospital. Procedure: Laparoscopic appendectomy. Uncomplicated post-op course. Discharged in stable condition.', type: 'Discharge Summary', mime: 'application/pdf', tags: ['surgery', 'discharge'], conf: 0.99 },
+    { pid: p1.id, fn: 'stress_test_oct2024.pdf', url: '/uploads/stress_oct2024.pdf', dt: '2026-10-06', status: OcrStatus.complete, ext: 'Treadmill Stress Test — Bruce Protocol. Max HR 158, achieved 10 METs. Duke Score +7. No ischemic changes. Excellent exercise tolerance.', type: 'Stress Test', mime: 'application/pdf', tags: ['imaging', 'cardiology'], conf: 0.99 },
+    { pid: patients[1].id, fn: 'pft_report_2024.pdf', url: '/uploads/pft_jane.pdf', dt: '2026-06-20', status: OcrStatus.complete, ext: 'Pulmonary Function Test: FEV1 85% predicted, FVC 90% predicted, FEV1/FVC ratio 0.78. Mild obstruction consistent with well-controlled asthma.', type: 'PFT Report', mime: 'application/pdf', tags: ['pulmonary'], conf: 0.99 },
   ];
   for (const d of docData) {
-    await prisma.uploadedDocument.create({ data: { patientId: d.pid, fileName: d.fn, fileUrl: d.url, uploadDate: new Date(d.dt), ocrStatus: d.status, extractedText: d.ext, ocrConfidence: d.conf, documentType: d.type, fileSize: d.size, mimeType: d.mime, tags: d.tags } });
+    const filePath = path.join(uploadDir, path.basename(d.url));
+    const size = await createSeedPdf(filePath, d.fn, d.type, d.ext);
+    await prisma.uploadedDocument.create({ data: { patientId: d.pid, fileName: d.fn, fileUrl: d.url, uploadDate: new Date(d.dt), ocrStatus: d.status, extractedText: d.ext, ocrConfidence: d.conf, documentType: d.type, fileSize: size, mimeType: d.mime, tags: d.tags } });
   }
 
   // ── AI INSIGHTS — Rich, diverse ──
@@ -211,22 +555,102 @@ async function main() {
     await prisma.aIInsight.create({ data: { patientId: ai.pid, insightText: ai.text, metric: ai.metric, trendDirection: ai.td, severity: ai.sev, category: ai.cat, confidence: ai.confidence, source: ai.src, generatedAt: new Date(Date.now() - Math.floor(Math.random() * 30) * 86400000) } });
   }
 
-  // ── APPOINTMENTS ──
+  // ── APPOINTMENTS + COMMISSION LEDGER + REVIEWS ──
+  const clinById = new Map(clin.map((c) => [c.id, c]));
   const aptData = [
-    { pid: p1.id, cid: clin[0].id, dt: '2025-01-15T10:00:00Z', status: AppointmentStatus.confirmed, reason: 'Quarterly Cardiology Follow-Up', notes: 'Bring BP log.' },
-    { pid: p1.id, cid: clin[1].id, dt: '2025-01-20T14:00:00Z', status: AppointmentStatus.requested, reason: 'Diabetes Management Review', notes: 'Fasting required.' },
-    { pid: p1.id, cid: clin[0].id, dt: '2024-10-01T11:00:00Z', status: AppointmentStatus.completed, reason: 'Cardiology Check', notes: 'BP stable.' },
-    { pid: p1.id, cid: clin[3].id, dt: '2024-05-05T09:30:00Z', status: AppointmentStatus.completed, reason: 'Allergy Consultation', notes: 'Seasonal allergies.' },
-    { pid: p1.id, cid: clin[1].id, dt: '2024-03-10T11:00:00Z', status: AppointmentStatus.completed, reason: 'Diabetes Follow-Up', notes: 'Metformin adjusted.' },
-    { pid: p1.id, cid: clin[0].id, dt: '2025-04-10T10:00:00Z', status: AppointmentStatus.confirmed, reason: '6-Month Cardiology Review', notes: 'Repeat labs before.' },
-    { pid: patients[1].id, cid: clin[4].id, dt: '2025-02-05T09:00:00Z', status: AppointmentStatus.confirmed, reason: 'Asthma Annual Review', notes: 'PFT scheduled.' },
-    { pid: patients[2].id, cid: clin[3].id, dt: '2025-01-25T15:00:00Z', status: AppointmentStatus.requested, reason: 'Cholesterol Recheck', notes: '' },
-    { pid: patients[5].id, cid: clin[1].id, dt: '2025-03-20T10:00:00Z', status: AppointmentStatus.requested, reason: 'Thyroid Function Check', notes: 'TSH labs before.' },
-    { pid: patients[9].id, cid: clin[3].id, dt: '2025-02-28T14:00:00Z', status: AppointmentStatus.confirmed, reason: 'Anemia Follow-Up', notes: '' },
-    { pid: patients[11].id, cid: clin[1].id, dt: '2025-02-10T12:00:00Z', status: AppointmentStatus.confirmed, reason: 'PCOS & Insulin Resistance', notes: 'Fasting insulin, HbA1c.' },
+    { pid: p1.id, cid: clin[0].id, dt: '2026-12-15T10:00:00Z', status: AppointmentStatus.confirmed, reason: 'Quarterly Cardiology Follow-Up', notes: 'Bring BP log.', virtual: false, symptoms: ['high blood pressure'] },
+    { pid: p1.id, cid: clin[1].id, dt: '2026-12-20T14:00:00Z', status: AppointmentStatus.requested, reason: 'Diabetes Management Review', notes: 'Fasting required.', virtual: true, symptoms: ['fatigue', 'excessive thirst'] },
+    { pid: p1.id, cid: clin[0].id, dt: '2026-10-01T11:00:00Z', status: AppointmentStatus.completed, reason: 'Cardiology Check', notes: 'BP stable.', virtual: false, symptoms: ['chest tightness'] },
+    { pid: p1.id, cid: clin[3].id, dt: '2026-08-05T09:30:00Z', status: AppointmentStatus.completed, reason: 'Allergy Consultation', notes: 'Seasonal allergies.', virtual: true, symptoms: ['seasonal allergy', 'cough'] },
+    { pid: p1.id, cid: clin[1].id, dt: '2026-09-10T11:00:00Z', status: AppointmentStatus.completed, reason: 'Diabetes Follow-Up', notes: 'Metformin adjusted.', virtual: true, symptoms: ['high blood sugar'] },
+    { pid: p1.id, cid: clin[0].id, dt: '2027-01-10T10:00:00Z', status: AppointmentStatus.confirmed, reason: '6-Month Cardiology Review', notes: 'Repeat labs before.', virtual: false, symptoms: ['high blood pressure'] },
+    { pid: patients[1].id, cid: clin[4].id, dt: '2026-12-18T09:00:00Z', status: AppointmentStatus.confirmed, reason: 'Asthma Annual Review', notes: 'PFT scheduled.', virtual: false, symptoms: ['wheezing', 'shortness of breath'] },
+    { pid: patients[2].id, cid: clin[6].id, dt: '2026-12-25T15:00:00Z', status: AppointmentStatus.requested, reason: 'Cholesterol Recheck', notes: '', virtual: true, symptoms: ['high cholesterol'] },
+    { pid: patients[4].id, cid: clin[5].id, dt: '2026-11-12T11:00:00Z', status: AppointmentStatus.completed, reason: 'Migraine Evaluation', notes: 'Adjusted preventive plan.', virtual: true, symptoms: ['migraine', 'throbbing headache'] },
+    { pid: patients[5].id, cid: clin[1].id, dt: '2026-12-22T10:00:00Z', status: AppointmentStatus.requested, reason: 'Thyroid Function Check', notes: 'TSH labs before.', virtual: true, symptoms: ['fatigue'] },
+    { pid: patients[6].id, cid: clin[9].id, dt: '2026-11-18T16:00:00Z', status: AppointmentStatus.completed, reason: 'GERD & Reflux Management', notes: 'Dietary plan reviewed.', virtual: false, symptoms: ['heartburn', 'acid reflux'] },
+    { pid: patients[7].id, cid: clin[7].id, dt: '2026-11-24T13:00:00Z', status: AppointmentStatus.completed, reason: 'Eczema Flare Consultation', notes: 'Topical regimen updated.', virtual: true, symptoms: ['eczema', 'itching'] },
+    { pid: patients[9].id, cid: clin[3].id, dt: '2026-12-28T14:00:00Z', status: AppointmentStatus.confirmed, reason: 'Anemia Follow-Up', notes: '', virtual: true, symptoms: ['fatigue', 'weakness'] },
+    { pid: patients[10].id, cid: clin[8].id, dt: '2026-11-20T15:30:00Z', status: AppointmentStatus.completed, reason: 'Lower Back Pain Assessment', notes: 'Physiotherapy continued.', virtual: false, symptoms: ['lower back pain'] },
+    { pid: patients[11].id, cid: clin[1].id, dt: '2026-12-10T12:00:00Z', status: AppointmentStatus.confirmed, reason: 'PCOS & Insulin Resistance', notes: 'Fasting insulin, HbA1c.', virtual: true, symptoms: ['high blood sugar'] },
   ];
-  for (const a of aptData) {
-    await prisma.appointment.create({ data: { patientId: a.pid, clinicianId: a.cid, scheduledAt: new Date(a.dt), status: a.status, reason: a.reason, notes: a.notes, durationMin: 30 } });
+
+  const commRate = platformSetting.commissionRatePct;
+  for (let i = 0; i < aptData.length; i++) {
+    const a = aptData[i];
+    const doc = clinById.get(a.cid)!;
+    const fee = doc.consultationFee;
+    const commAmount = Number(((fee * commRate) / 100).toFixed(2));
+    const payout = Number((fee - commAmount).toFixed(2));
+    const ref = `HS-20261201-${String(1001 + i)}`;
+    const paymentStatus =
+      a.status === AppointmentStatus.completed
+        ? PaymentStatus.settled
+        : a.status === AppointmentStatus.confirmed
+          ? PaymentStatus.confirmed
+          : PaymentStatus.pending;
+    const commStatus =
+      a.status === AppointmentStatus.completed
+        ? i % 2 === 0
+          ? CommissionStatus.settled
+          : CommissionStatus.earned
+        : CommissionStatus.pending;
+
+    const createdApt = await prisma.appointment.create({
+      data: {
+        patientId: a.pid,
+        clinicianId: a.cid,
+        scheduledAt: new Date(a.dt),
+        status: a.status,
+        reason: a.reason,
+        notes: a.notes,
+        durationMin: 30,
+        isVirtual: a.virtual,
+        meetLink: a.virtual ? `https://meet.jit.si/HealthSphere-${ref}` : null,
+        symptoms: a.symptoms,
+        matchedSpecialty: doc.specialty,
+        matchScore: 88 + (i % 10),
+        consultationFee: fee,
+        platformCommissionRate: commRate,
+        platformCommissionAmount: commAmount,
+        clinicianPayoutAmount: payout,
+        currency: platformSetting.currency,
+        paymentStatus,
+        bookingReference: ref,
+      },
+    });
+
+    await prisma.commissionLedger.create({
+      data: {
+        appointmentId: createdApt.id,
+        clinicianId: a.cid,
+        patientId: a.pid,
+        grossAmount: fee,
+        commissionRate: commRate,
+        commissionAmount: commAmount,
+        clinicianPayout: payout,
+        currency: platformSetting.currency,
+        status: commStatus,
+        earnedAt: a.status === AppointmentStatus.completed ? new Date(a.dt) : null,
+        settledAt: commStatus === CommissionStatus.settled ? new Date(a.dt) : null,
+        settlementNote: commStatus === CommissionStatus.settled ? 'Settled via monthly payout cycle' : null,
+      },
+    });
+  }
+
+  // Seed Clinician Reviews so ratings are grounded in DB rows
+  const seedReviews = [
+    { cid: clin[0].id, pid: p1.id, rating: 5, comment: 'Thorough cardiology consultation and clear medication guidance.' },
+    { cid: clin[0].id, pid: patients[3].id, rating: 5, comment: 'Very attentive and explained every ECG and lab metric.' },
+    { cid: clin[1].id, pid: p1.id, rating: 5, comment: 'Helped bring my HbA1c down from 7.8% to 6.5%.' },
+    { cid: clin[1].id, pid: patients[11].id, rating: 5, comment: 'Excellent virtual diabetes & metabolic follow-up.' },
+    { cid: clin[3].id, pid: p1.id, rating: 5, comment: 'Quick and compassionate primary care visit.' },
+    { cid: clin[4].id, pid: patients[1].id, rating: 5, comment: 'My asthma has been completely controlled all year.' },
+    { cid: clin[5].id, pid: patients[4].id, rating: 5, comment: 'Migraine frequency cut in half after her preventive plan.' },
+    { cid: clin[9].id, pid: patients[6].id, rating: 5, comment: 'Clear reflux management plan that worked within a week.' },
+  ];
+  for (const r of seedReviews) {
+    await prisma.clinicianReview.create({ data: { clinicianId: r.cid, patientId: r.pid, rating: r.rating, comment: r.comment } });
   }
 
   // ── CLINICIAN NOTES ──
@@ -258,12 +682,12 @@ async function main() {
     await prisma.notification.create({ data: { userId: n.uid, title: n.title, body: n.body, type: n.type, link: n.link, createdAt: new Date(Date.now() - Math.floor(Math.random() * 14) * 86400000) } });
   }
 
-  // ── SYMPTOM LOGS ──
-  await prisma.symptomLog.create({ data: { patientId: p1.id, symptoms: ['Headache', 'Dizziness'], severity: 4, duration: '2 hours', notes: 'After missing AM meds. BP 145/90 at home.', aiTriage: 'Hypertension-related: 55%', loggedAt: new Date('2024-11-15') } });
-  await prisma.symptomLog.create({ data: { patientId: p1.id, symptoms: ['Fatigue', 'Thirst', 'Frequent urination'], severity: 3, duration: '3 days', notes: 'Possible blood sugar fluctuation.', aiTriage: 'Glycemic Instability: 45%', loggedAt: new Date('2024-10-20') } });
-  await prisma.symptomLog.create({ data: { patientId: p1.id, symptoms: ['Mild chest discomfort'], severity: 2, duration: '2 hours', notes: 'After heavy meal. Resolved spontaneously.', aiTriage: 'GERD: 50% | MSK: 30%', loggedAt: new Date('2024-12-01') } });
-  await prisma.symptomLog.create({ data: { patientId: patients[4].id, symptoms: ['Throbbing headache', 'Photophobia', 'Nausea'], severity: 7, duration: '6 hours', notes: 'Classic migraine. Sumatriptan partial relief.', aiTriage: 'Migraine: 85%', loggedAt: new Date('2024-10-05') } });
-  await prisma.symptomLog.create({ data: { patientId: patients[6].id, symptoms: ['Heartburn', 'Reflux', 'Chest burning'], severity: 5, duration: '2 weeks', notes: 'Worse after spicy food and lying down.', aiTriage: 'GERD exacerbation: 75%', loggedAt: new Date('2024-11-10') } });
+  // ── SYMPTOM LOGS (realistic triage descriptions, no fabricated percentages) ──
+  await prisma.symptomLog.create({ data: { patientId: p1.id, symptoms: ['Headache', 'Dizziness'], severity: 4, duration: '2 hours', notes: 'After missing AM meds. BP 145/90 at home.', aiTriage: 'Moderate symptoms following a missed antihypertensive dose with elevated home blood pressure (145/90 mmHg). Resume your prescribed schedule only as directed and consult Cardiology or General Practice if dizziness persists.', loggedAt: new Date('2026-11-15') } });
+  await prisma.symptomLog.create({ data: { patientId: p1.id, symptoms: ['Fatigue', 'Thirst', 'Frequent urination'], severity: 3, duration: '3 days', notes: 'Possible blood sugar fluctuation.', aiTriage: 'Mild glycemic fluctuation symptoms consistent with Type 2 Diabetes monitoring. Check fasting and post-meal glucose readings and review Metformin timing with Endocrinology.', loggedAt: new Date('2026-10-20') } });
+  await prisma.symptomLog.create({ data: { patientId: p1.id, symptoms: ['Mild chest discomfort'], severity: 2, duration: '2 hours', notes: 'After heavy meal. Resolved spontaneously.', aiTriage: 'Post-prandial chest discomfort that resolved spontaneously should still be evaluated carefully given your cardiovascular history. Follow up with Cardiology or Gastroenterology; seek urgent care immediately if chest pain returns or worsens.', loggedAt: new Date('2026-11-28') } });
+  await prisma.symptomLog.create({ data: { patientId: patients[4].id, symptoms: ['Throbbing headache', 'Photophobia', 'Nausea'], severity: 7, duration: '6 hours', notes: 'Classic migraine. Sumatriptan partial relief.', aiTriage: 'High-severity migraine presentation with photophobia and nausea. Discuss preventive migraine optimization with Neurology and seek urgent evaluation if headache is sudden or accompanied by neurological deficits.', loggedAt: new Date('2026-11-05') } });
+  await prisma.symptomLog.create({ data: { patientId: patients[6].id, symptoms: ['Heartburn', 'Reflux', 'Chest burning'], severity: 5, duration: '2 weeks', notes: 'Worse after spicy food and lying down.', aiTriage: 'Persistent acid reflux symptoms worsening post-meal and supine. Recommended specialist: Gastroenterology to review Omeprazole therapy and dietary adjustments.', loggedAt: new Date('2026-11-18') } });
 
   // ── VITALS LOGS ──
   for (let i = 0; i < 12; i++) {
@@ -303,9 +727,63 @@ async function main() {
     }
   }
 
-  // ── HEALTH REPORTS ──
-  await prisma.healthReport.create({ data: { patientId: p1.id, clinicianId: clin[0].id, title: 'Comprehensive Health Report — Dec 2024', summary: '12-month review shows significant improvement across all metrics. HbA1c: 7.8→6.5. BP: 148/92→128/82. Cholesterol: 220→178. Weight: 82→78kg. CVD risk: Moderate→Low-Moderate. Continue current management.', detailedContent: '# Comprehensive Report\n\n## Key Trends\n- HbA1c: Significant improvement\n- BP: Approaching target\n- Lipids: All within or near targets\n- Weight: 4kg reduction', reportType: 'comprehensive', generatedBy: 'ai' } });
-  await prisma.healthReport.create({ data: { patientId: p1.id, title: 'Lab Results Summary — Q4 2024', summary: 'Q4 labs reviewed. All metabolic markers improving. FPG 120 (target <100). HbA1c 6.5% (stable). Lipids all within range. Renal function preserved. Recommend repeat CMP in 3 months.', detailedContent: '# Q4 Lab Summary\n\nHbA1c: 6.5%\nFPG: 120\nChol: 178\nLDL: 105\nHDL: 46\nTG: 160', reportType: 'lab_summary', generatedBy: 'ai' } });
+  // ── HEALTH REPORTS (aligned with Ahmed Khan's exact live DB metrics & structured format) ──
+  await prisma.healthReport.create({
+    data: {
+      patientId: p1.id,
+      clinicianId: clin[0].id,
+      title: 'Comprehensive Health Report — Latest Review',
+      summary:
+        'Longitudinal review of Ahmed Khan demonstrates steady improvement across metabolic, cardiovascular, and lipid markers: HbA1c decreased from 7.8% to 6.5%, fasting blood glucose improved from 155 to 120 mg/dL, blood pressure improved from 148/92 to 128/82 mmHg, and total cholesterol fell from 220 to 178 mg/dL. Continue Lisinopril 10mg, Amlodipine 5mg, and Metformin 500mg while discussing fasting glucose and LDL (<100 target) at the next follow-up.',
+      detailedContent: [
+        '## Patient Profile',
+        '- Full Name: Ahmed Khan',
+        '- Gender: Male | Blood Type: B+ | City: Karachi',
+        '- Documented Allergies: Penicillin, Dust',
+        '- Chronic Conditions: Hypertension, Type 2 Diabetes',
+        '',
+        '## Latest Laboratory Biomarkers',
+        '- HbA1c: 6.5 % — Ref: <5.7 [Flagged] (-1.3 % over 12 readings)',
+        '- Fasting Blood Glucose: 120 mg/dL — Ref: 70-100 [Flagged] (-35 mg/dL over 12 readings)',
+        '- Systolic Blood Pressure: 128 mmHg — Ref: <120 [Normal] (-20 mmHg over 12 readings)',
+        '- Diastolic Blood Pressure: 82 mmHg — Ref: <80 [Normal] (-10 mmHg over 12 readings)',
+        '- Total Cholesterol: 178 mg/dL — Ref: <200 [Normal] (-42 mg/dL over 12 readings)',
+        '- LDL Cholesterol: 105 mg/dL — Ref: <100 [Flagged] (-40 mg/dL over 12 readings)',
+        '- HDL Cholesterol: 46 mg/dL — Ref: >40 [Normal] (+8 mg/dL over 12 readings)',
+        '- Triglycerides: 160 mg/dL — Ref: <150 [Flagged] (-35 mg/dL over 12 readings)',
+        '',
+        '## Active Medications & Adherence Schedule',
+        '- Prescribed: Lisinopril 10mg',
+        '- Prescribed: Metformin 500mg',
+        '- Prescribed: Amlodipine 5mg',
+      ].join('\n'),
+      reportType: 'comprehensive',
+      generatedBy: 'live-data-engine',
+    },
+  });
+  await prisma.healthReport.create({
+    data: {
+      patientId: p1.id,
+      title: 'Lab Results Summary — Latest Biomarkers',
+      summary:
+        'Summary of the 8 tracked laboratory biomarkers for Ahmed Khan. Total Cholesterol (178 mg/dL), HDL (46 mg/dL), and Blood Pressure (128/82 mmHg) have reached or neared healthy ranges; HbA1c (6.5%), Fasting Glucose (120 mg/dL), LDL (105 mg/dL), and Triglycerides (160 mg/dL) remain slightly above ideal targets and continue trending downward.',
+      detailedContent: [
+        '## Patient Profile',
+        '- Full Name: Ahmed Khan',
+        '- Chronic Conditions: Hypertension, Type 2 Diabetes',
+        '',
+        '## Latest Laboratory Biomarkers',
+        '- HbA1c: 6.5 % — Ref: <5.7 [Flagged]',
+        '- Fasting Blood Glucose: 120 mg/dL — Ref: 70-100 [Flagged]',
+        '- Total Cholesterol: 178 mg/dL — Ref: <200 [Normal]',
+        '- LDL Cholesterol: 105 mg/dL — Ref: <100 [Flagged]',
+        '- HDL Cholesterol: 46 mg/dL — Ref: >40 [Normal]',
+        '- Triglycerides: 160 mg/dL — Ref: <150 [Flagged]',
+      ].join('\n'),
+      reportType: 'lab_summary',
+      generatedBy: 'live-data-engine',
+    },
+  });
 
   console.log('✅ EXTENSIVE seed complete!');
   console.log('   12 patients, 5 clinicians, 7 facilities');

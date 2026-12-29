@@ -3,7 +3,7 @@ import { ApiTags, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { MedicationsService } from './medications.service';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { PaginationDto } from '../common/pagination/pagination.dto';
-import { MedicationListDto } from './dto/medications.dto';
+import { CreateReminderDto, MedicationListDto, UpdateReminderDto } from './dto/medications.dto';
 
 @ApiTags('Medications')
 @Controller()
@@ -25,12 +25,12 @@ export class MedicationsController {
   }
 
   @Post('patients/:patientId/medication-reminders')
-  createReminder(@Param('patientId') patientId: string, @Body() data: any) {
+  createReminder(@Param('patientId') patientId: string, @Body() data: CreateReminderDto) {
     return this.medsService.createReminder(patientId, data);
   }
 
   @Patch('medication-reminders/:id')
-  updateReminder(@Param('id') id: string, @Body() data: { isActive?: boolean }) {
+  updateReminder(@Param('id') id: string, @Body() data: UpdateReminderDto) {
     return this.medsService.updateReminder(id, data);
   }
 
