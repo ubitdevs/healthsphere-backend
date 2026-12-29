@@ -1,18 +1,18 @@
 {
-  "executedAt": "2026-12-29T14:30:06.905Z",
-  "apiBaseUrl": "http://localhost:3001/api/v1",
+  "executedAt": "2026-12-29T15:33:59.371Z",
+  "apiBaseUrl": "https://healthsphere-api-production.up.railway.app/api/v1",
   "total": 35,
-  "passed": 35,
-  "failed": 0,
-  "passRatePct": 100,
-  "totalDurationMs": 29018,
+  "passed": 34,
+  "failed": 1,
+  "passRatePct": 97.1,
+  "totalDurationMs": 89682,
   "results": [
     {
       "id": "TC-01",
       "module": "Infrastructure",
       "title": "Service health check responds 200 OK",
       "status": "PASS",
-      "ms": 57,
+      "ms": 1027,
       "detail": "status=200"
     },
     {
@@ -20,7 +20,7 @@
       "module": "Infrastructure",
       "title": "Swagger OpenAPI JSON spec is served",
       "status": "PASS",
-      "ms": 15,
+      "ms": 446,
       "detail": "77 OpenAPI paths documented"
     },
     {
@@ -28,7 +28,7 @@
       "module": "Public",
       "title": "Fetch public contact & platform support info",
       "status": "PASS",
-      "ms": 25,
+      "ms": 1151,
       "detail": "supportEmail=contact@healthsphere.ai"
     },
     {
@@ -36,23 +36,23 @@
       "module": "Public",
       "title": "Submit public contact inquiry",
       "status": "PASS",
-      "ms": 30,
-      "detail": "created contactId=d8d9dbab-5412-439f-ae87-28cdb9dd7b65"
+      "ms": 972,
+      "detail": "created contactId=34f66afa-a72f-4097-b39e-c92ec0cf5888"
     },
     {
       "id": "TC-05",
       "module": "Auth",
       "title": "Register new live patient account",
       "status": "PASS",
-      "ms": 1011,
-      "detail": "registered e2e.patient.1798554578012@healthsphere.pk"
+      "ms": 2125,
+      "detail": "registered e2e.patient.1798558353282@healthsphere.pk"
     },
     {
       "id": "TC-06",
       "module": "Auth",
       "title": "Reject login with invalid credentials (401)",
       "status": "PASS",
-      "ms": 83,
+      "ms": 542,
       "detail": "401 Unauthorized enforced"
     },
     {
@@ -60,7 +60,7 @@
       "module": "Auth",
       "title": "Login as live seeded patient (hamza.qureshi@healthsphere.pk)",
       "status": "PASS",
-      "ms": 84,
+      "ms": 904,
       "detail": "authenticated hamza.qureshi@healthsphere.pk"
     },
     {
@@ -68,15 +68,15 @@
       "module": "Auth",
       "title": "Fetch authenticated profile via /auth/me",
       "status": "PASS",
-      "ms": 9,
-      "detail": "verified role=patient, patientId=0341bb29-bd63-4571-ba3d-6d866d753af4"
+      "ms": 791,
+      "detail": "verified role=patient, patientId=955ba6e3-b062-4e52-b211-f4907dac1b96"
     },
     {
       "id": "TC-09",
       "module": "Auth",
       "title": "Refresh JWT access token using refreshToken",
       "status": "PASS",
-      "ms": 9,
+      "ms": 1252,
       "detail": "token refreshed successfully"
     },
     {
@@ -84,23 +84,23 @@
       "module": "Directory",
       "title": "List healthcare facilities directory (authenticated)",
       "status": "PASS",
-      "ms": 17,
-      "detail": "13 facilities returned"
+      "ms": 633,
+      "detail": "18 facilities returned"
     },
     {
       "id": "TC-11",
       "module": "Directory",
       "title": "List clinicians & specialty metadata (authenticated)",
       "status": "PASS",
-      "ms": 171,
-      "detail": "16 clinicians across 15 specialties"
+      "ms": 6666,
+      "detail": "22 clinicians across 12 specialties"
     },
     {
       "id": "TC-12",
       "module": "RBAC",
       "title": "Block patient from Admin metrics endpoint (403 Forbidden)",
       "status": "PASS",
-      "ms": 11,
+      "ms": 279,
       "detail": "403 Forbidden enforced"
     },
     {
@@ -108,7 +108,7 @@
       "module": "Patients",
       "title": "Read & update patient profile details",
       "status": "PASS",
-      "ms": 35,
+      "ms": 2467,
       "detail": "profile read & patched"
     },
     {
@@ -116,7 +116,7 @@
       "module": "Patients",
       "title": "Fetch unified chronological medical timeline",
       "status": "PASS",
-      "ms": 18,
+      "ms": 1348,
       "detail": "3 timeline items aggregated"
     },
     {
@@ -124,15 +124,15 @@
       "module": "Medical Records",
       "title": "Full CRUD lifecycle (Create, Read, Update, Delete)",
       "status": "PASS",
-      "ms": 41,
-      "detail": "CRUD verified for record 841cbe09-8a51-4d1f-bb29-2c120f11bda4"
+      "ms": 5804,
+      "detail": "CRUD verified for record 9219cd07-6ee3-457c-b4ba-5181134852fe"
     },
     {
       "id": "TC-16",
       "module": "Labs",
       "title": "List, create & delete laboratory result",
       "status": "PASS",
-      "ms": 6372,
+      "ms": 3803,
       "detail": "lab result create + delete verified"
     },
     {
@@ -140,7 +140,7 @@
       "module": "Vitals",
       "title": "Log, retrieve & delete patient vital signs",
       "status": "PASS",
-      "ms": 53,
+      "ms": 2662,
       "detail": "vitals CRUD verified"
     },
     {
@@ -148,7 +148,7 @@
       "module": "Symptoms & Triage",
       "title": "Log symptoms, trigger AI triage analysis & cleanup",
       "status": "PASS",
-      "ms": 13672,
+      "ms": 2833,
       "detail": "symptom log + AI triage verified"
     },
     {
@@ -156,7 +156,7 @@
       "module": "Medications",
       "title": "Reminder CRUD & Drug Interaction Checker",
       "status": "PASS",
-      "ms": 4651,
+      "ms": 2655,
       "detail": "reminder CRUD + interaction engine verified"
     },
     {
@@ -164,7 +164,7 @@
       "module": "AI Insights",
       "title": "Fetch & generate longitudinal patient AI insights",
       "status": "PASS",
-      "ms": 720,
+      "ms": 2522,
       "detail": "insights fetch & generation verified"
     },
     {
@@ -172,7 +172,7 @@
       "module": "Documents & OCR",
       "title": "List & download OCR-processed PDF document (Ahmed Khan)",
       "status": "PASS",
-      "ms": 115,
+      "ms": 3956,
       "detail": "downloaded stress_test_oct2024.pdf (1573 bytes)"
     },
     {
@@ -180,7 +180,7 @@
       "module": "Data Consent",
       "title": "List & update facility data-sharing consent",
       "status": "PASS",
-      "ms": 34,
+      "ms": 1671,
       "detail": "consent toggle verified"
     },
     {
@@ -188,15 +188,15 @@
       "module": "Smart Matching",
       "title": "Match clinicians by symptoms, location & budget",
       "status": "PASS",
-      "ms": 1165,
-      "detail": "top match score=96 (16 doctors, specialties=[object Object], [object Object])"
+      "ms": 7274,
+      "detail": "top match score=85 (22 doctors, specialties=)"
     },
     {
       "id": "TC-24",
       "module": "Scheduling",
       "title": "Fetch available time slots for matched clinician",
       "status": "PASS",
-      "ms": 15,
+      "ms": 1997,
       "detail": "slots queried for 2027-01-05"
     },
     {
@@ -204,23 +204,23 @@
       "module": "Appointments",
       "title": "Book appointment with automatic commission calculation",
       "status": "PASS",
-      "ms": 34,
-      "detail": "booked ref=HS-20261229-89E6FF, fee=PKR 3500, comm=PKR 525"
+      "ms": 6334,
+      "detail": "booked ref=HS-20261229-08C61F, fee=PKR 3000, comm=PKR 450"
     },
     {
       "id": "TC-26",
       "module": "Reports & PDF",
       "title": "List health reports & download generated PDF binary",
       "status": "PASS",
-      "ms": 54,
-      "detail": "PDF exported (2150 bytes)"
+      "ms": 1690,
+      "detail": "PDF exported (2178 bytes)"
     },
     {
       "id": "TC-27",
       "module": "Notifications",
       "title": "List notifications & check unread count",
       "status": "PASS",
-      "ms": 27,
+      "ms": 1758,
       "detail": "unread=0"
     },
     {
@@ -228,31 +228,31 @@
       "module": "AI Chat",
       "title": "Retrieve bilingual AI chat sessions & message history",
       "status": "PASS",
-      "ms": 35,
+      "ms": 1283,
       "detail": "1 sessions verified"
     },
     {
       "id": "TC-29",
       "module": "Clinician",
-      "title": "Login as clinician & fetch assigned patients + KPIs",
+      "title": "Login as verified real clinician (Dr. Abdul Baqi, AKUH) & fetch KPIs",
       "status": "PASS",
-      "ms": 136,
-      "detail": "clinicianId=4bd4f5fd-0a3d-46df-9572-e26f31a5e9f6 analytics verified"
+      "ms": 4858,
+      "detail": "clinician=Dr. Abdul Baqi (Aga Khan University Hospital (AKUH)) analytics verified"
     },
     {
       "id": "TC-30",
       "module": "Clinician",
       "title": "Confirm appointment & verify earnings ledger",
-      "status": "PASS",
-      "ms": 48,
-      "detail": "appointment confirmed + earnings verified"
+      "status": "FAIL",
+      "ms": 1016,
+      "detail": "Confirm got 404"
     },
     {
       "id": "TC-31",
       "module": "Clinician Notes",
       "title": "Create & read private clinical note on patient",
       "status": "PASS",
-      "ms": 27,
+      "ms": 1803,
       "detail": "clinician note created & read"
     },
     {
@@ -260,7 +260,7 @@
       "module": "Admin",
       "title": "Login as live Ops Admin (ops.admin@healthsphere.pk) & view metrics",
       "status": "PASS",
-      "ms": 110,
+      "ms": 4614,
       "detail": "metrics retrieved (status 200)"
     },
     {
@@ -268,7 +268,7 @@
       "module": "Admin",
       "title": "Read & verify platform commission settings",
       "status": "PASS",
-      "ms": 15,
+      "ms": 1178,
       "detail": "commissionRatePct=15%, currency=PKR"
     },
     {
@@ -276,7 +276,7 @@
       "module": "Admin",
       "title": "Audit commission ledgers & resource explorers",
       "status": "PASS",
-      "ms": 92,
+      "ms": 5632,
       "detail": "all 5 admin resources + commissions verified"
     },
     {
@@ -284,7 +284,7 @@
       "module": "Appointments",
       "title": "Cancel synthetic E2E appointment cleanly",
       "status": "PASS",
-      "ms": 27,
+      "ms": 3736,
       "detail": "synthetic appointment cancelled"
     }
   ]

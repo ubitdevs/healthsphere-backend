@@ -393,9 +393,9 @@ async function run() {
   });
 
   // 8. Clinician Portal E2E
-  await test('TC-29', 'Clinician', 'Login as clinician & fetch assigned patients + KPIs', async () => {
+  await test('TC-29', 'Clinician', 'Login as verified real clinician (Dr. Abdul Baqi, AKUH) & fetch KPIs', async () => {
     const login = await req('POST', '/auth/login', {
-      body: { email: 'clinician@demo.com', password: 'demo123' },
+      body: { email: 'dr.abdul.baqi@healthsphere.pk', password: 'HealthSphere@2026' },
     });
     assert(login.status === 200 || login.status === 201, `Login got ${login.status}`);
     state.clinToken = login.data.accessToken || login.data.access_token;
@@ -405,7 +405,7 @@ async function run() {
     const pts = await req('GET', `/clinicians/${state.clinId}/patients`, { token: state.clinToken });
     const kpis = await req('GET', `/clinicians/${state.clinId}/analytics/kpis`, { token: state.clinToken });
     assert(pts.status === 200 && kpis.status === 200, `Got ${pts.status}/${kpis.status}`);
-    return `clinicianId=${state.clinId} analytics verified`;
+    return `clinician=${me.data?.clinician?.fullName} (${me.data?.clinician?.facilityName}) analytics verified`;
   });
 
   await test('TC-30', 'Clinician', 'Confirm appointment & verify earnings ledger', async () => {
