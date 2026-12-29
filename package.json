@@ -8,8 +8,11 @@
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:prod": "node dist/src/main.js",
+    "start:render": "npx prisma migrate deploy && npx ts-node prisma/bootstrap-prod.ts && node dist/src/main.js",
+    "test:e2e": "node test/e2e-suite.mjs",
     "prisma:migrate": "npx prisma migrate dev",
     "prisma:seed": "npx ts-node prisma/seed.ts",
+    "prisma:seed:realworld": "npx ts-node prisma/seed-realworld.ts",
     "prisma:studio": "npx prisma studio",
     "prisma:generate": "npx prisma generate"
   },

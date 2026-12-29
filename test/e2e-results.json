@@ -1,0 +1,291 @@
+{
+  "executedAt": "2026-12-29T14:30:06.905Z",
+  "apiBaseUrl": "http://localhost:3001/api/v1",
+  "total": 35,
+  "passed": 35,
+  "failed": 0,
+  "passRatePct": 100,
+  "totalDurationMs": 29018,
+  "results": [
+    {
+      "id": "TC-01",
+      "module": "Infrastructure",
+      "title": "Service health check responds 200 OK",
+      "status": "PASS",
+      "ms": 57,
+      "detail": "status=200"
+    },
+    {
+      "id": "TC-02",
+      "module": "Infrastructure",
+      "title": "Swagger OpenAPI JSON spec is served",
+      "status": "PASS",
+      "ms": 15,
+      "detail": "77 OpenAPI paths documented"
+    },
+    {
+      "id": "TC-03",
+      "module": "Public",
+      "title": "Fetch public contact & platform support info",
+      "status": "PASS",
+      "ms": 25,
+      "detail": "supportEmail=contact@healthsphere.ai"
+    },
+    {
+      "id": "TC-04",
+      "module": "Public",
+      "title": "Submit public contact inquiry",
+      "status": "PASS",
+      "ms": 30,
+      "detail": "created contactId=d8d9dbab-5412-439f-ae87-28cdb9dd7b65"
+    },
+    {
+      "id": "TC-05",
+      "module": "Auth",
+      "title": "Register new live patient account",
+      "status": "PASS",
+      "ms": 1011,
+      "detail": "registered e2e.patient.1798554578012@healthsphere.pk"
+    },
+    {
+      "id": "TC-06",
+      "module": "Auth",
+      "title": "Reject login with invalid credentials (401)",
+      "status": "PASS",
+      "ms": 83,
+      "detail": "401 Unauthorized enforced"
+    },
+    {
+      "id": "TC-07",
+      "module": "Auth",
+      "title": "Login as live seeded patient (hamza.qureshi@healthsphere.pk)",
+      "status": "PASS",
+      "ms": 84,
+      "detail": "authenticated hamza.qureshi@healthsphere.pk"
+    },
+    {
+      "id": "TC-08",
+      "module": "Auth",
+      "title": "Fetch authenticated profile via /auth/me",
+      "status": "PASS",
+      "ms": 9,
+      "detail": "verified role=patient, patientId=0341bb29-bd63-4571-ba3d-6d866d753af4"
+    },
+    {
+      "id": "TC-09",
+      "module": "Auth",
+      "title": "Refresh JWT access token using refreshToken",
+      "status": "PASS",
+      "ms": 9,
+      "detail": "token refreshed successfully"
+    },
+    {
+      "id": "TC-10",
+      "module": "Directory",
+      "title": "List healthcare facilities directory (authenticated)",
+      "status": "PASS",
+      "ms": 17,
+      "detail": "13 facilities returned"
+    },
+    {
+      "id": "TC-11",
+      "module": "Directory",
+      "title": "List clinicians & specialty metadata (authenticated)",
+      "status": "PASS",
+      "ms": 171,
+      "detail": "16 clinicians across 15 specialties"
+    },
+    {
+      "id": "TC-12",
+      "module": "RBAC",
+      "title": "Block patient from Admin metrics endpoint (403 Forbidden)",
+      "status": "PASS",
+      "ms": 11,
+      "detail": "403 Forbidden enforced"
+    },
+    {
+      "id": "TC-13",
+      "module": "Patients",
+      "title": "Read & update patient profile details",
+      "status": "PASS",
+      "ms": 35,
+      "detail": "profile read & patched"
+    },
+    {
+      "id": "TC-14",
+      "module": "Patients",
+      "title": "Fetch unified chronological medical timeline",
+      "status": "PASS",
+      "ms": 18,
+      "detail": "3 timeline items aggregated"
+    },
+    {
+      "id": "TC-15",
+      "module": "Medical Records",
+      "title": "Full CRUD lifecycle (Create, Read, Update, Delete)",
+      "status": "PASS",
+      "ms": 41,
+      "detail": "CRUD verified for record 841cbe09-8a51-4d1f-bb29-2c120f11bda4"
+    },
+    {
+      "id": "TC-16",
+      "module": "Labs",
+      "title": "List, create & delete laboratory result",
+      "status": "PASS",
+      "ms": 6372,
+      "detail": "lab result create + delete verified"
+    },
+    {
+      "id": "TC-17",
+      "module": "Vitals",
+      "title": "Log, retrieve & delete patient vital signs",
+      "status": "PASS",
+      "ms": 53,
+      "detail": "vitals CRUD verified"
+    },
+    {
+      "id": "TC-18",
+      "module": "Symptoms & Triage",
+      "title": "Log symptoms, trigger AI triage analysis & cleanup",
+      "status": "PASS",
+      "ms": 13672,
+      "detail": "symptom log + AI triage verified"
+    },
+    {
+      "id": "TC-19",
+      "module": "Medications",
+      "title": "Reminder CRUD & Drug Interaction Checker",
+      "status": "PASS",
+      "ms": 4651,
+      "detail": "reminder CRUD + interaction engine verified"
+    },
+    {
+      "id": "TC-20",
+      "module": "AI Insights",
+      "title": "Fetch & generate longitudinal patient AI insights",
+      "status": "PASS",
+      "ms": 720,
+      "detail": "insights fetch & generation verified"
+    },
+    {
+      "id": "TC-21",
+      "module": "Documents & OCR",
+      "title": "List & download OCR-processed PDF document (Ahmed Khan)",
+      "status": "PASS",
+      "ms": 115,
+      "detail": "downloaded stress_test_oct2024.pdf (1573 bytes)"
+    },
+    {
+      "id": "TC-22",
+      "module": "Data Consent",
+      "title": "List & update facility data-sharing consent",
+      "status": "PASS",
+      "ms": 34,
+      "detail": "consent toggle verified"
+    },
+    {
+      "id": "TC-23",
+      "module": "Smart Matching",
+      "title": "Match clinicians by symptoms, location & budget",
+      "status": "PASS",
+      "ms": 1165,
+      "detail": "top match score=96 (16 doctors, specialties=[object Object], [object Object])"
+    },
+    {
+      "id": "TC-24",
+      "module": "Scheduling",
+      "title": "Fetch available time slots for matched clinician",
+      "status": "PASS",
+      "ms": 15,
+      "detail": "slots queried for 2027-01-05"
+    },
+    {
+      "id": "TC-25",
+      "module": "Appointments",
+      "title": "Book appointment with automatic commission calculation",
+      "status": "PASS",
+      "ms": 34,
+      "detail": "booked ref=HS-20261229-89E6FF, fee=PKR 3500, comm=PKR 525"
+    },
+    {
+      "id": "TC-26",
+      "module": "Reports & PDF",
+      "title": "List health reports & download generated PDF binary",
+      "status": "PASS",
+      "ms": 54,
+      "detail": "PDF exported (2150 bytes)"
+    },
+    {
+      "id": "TC-27",
+      "module": "Notifications",
+      "title": "List notifications & check unread count",
+      "status": "PASS",
+      "ms": 27,
+      "detail": "unread=0"
+    },
+    {
+      "id": "TC-28",
+      "module": "AI Chat",
+      "title": "Retrieve bilingual AI chat sessions & message history",
+      "status": "PASS",
+      "ms": 35,
+      "detail": "1 sessions verified"
+    },
+    {
+      "id": "TC-29",
+      "module": "Clinician",
+      "title": "Login as clinician & fetch assigned patients + KPIs",
+      "status": "PASS",
+      "ms": 136,
+      "detail": "clinicianId=4bd4f5fd-0a3d-46df-9572-e26f31a5e9f6 analytics verified"
+    },
+    {
+      "id": "TC-30",
+      "module": "Clinician",
+      "title": "Confirm appointment & verify earnings ledger",
+      "status": "PASS",
+      "ms": 48,
+      "detail": "appointment confirmed + earnings verified"
+    },
+    {
+      "id": "TC-31",
+      "module": "Clinician Notes",
+      "title": "Create & read private clinical note on patient",
+      "status": "PASS",
+      "ms": 27,
+      "detail": "clinician note created & read"
+    },
+    {
+      "id": "TC-32",
+      "module": "Admin",
+      "title": "Login as live Ops Admin (ops.admin@healthsphere.pk) & view metrics",
+      "status": "PASS",
+      "ms": 110,
+      "detail": "metrics retrieved (status 200)"
+    },
+    {
+      "id": "TC-33",
+      "module": "Admin",
+      "title": "Read & verify platform commission settings",
+      "status": "PASS",
+      "ms": 15,
+      "detail": "commissionRatePct=15%, currency=PKR"
+    },
+    {
+      "id": "TC-34",
+      "module": "Admin",
+      "title": "Audit commission ledgers & resource explorers",
+      "status": "PASS",
+      "ms": 92,
+      "detail": "all 5 admin resources + commissions verified"
+    },
+    {
+      "id": "TC-35",
+      "module": "Appointments",
+      "title": "Cancel synthetic E2E appointment cleanly",
+      "status": "PASS",
+      "ms": 27,
+      "detail": "synthetic appointment cancelled"
+    }
+  ]
+}
